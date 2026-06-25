@@ -12,7 +12,7 @@
 
 SELECT 
     m.employee_id AS manager_id,
-    CONCAT(m.first_name, ' ', m.last_name) AS manager_name,
+    m.first_name || ' ' || m.last_name AS manager_name,
     m.job_title AS manager_title,
     d.department_name AS manager_department,
     COUNT(DISTINCT e.employee_id) AS direct_reports_count,

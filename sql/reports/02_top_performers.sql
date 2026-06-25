@@ -12,10 +12,10 @@
 
 SELECT 
     e.employee_id,
-    CONCAT(e.first_name, ' ', e.last_name) AS employee_name,
+    e.first_name || ' ' || e.last_name AS employee_name,
     e.job_title,
     d.department_name,
-    CONCAT(m.first_name, ' ', m.last_name) AS manager_name,
+    m.first_name || ' ' || m.last_name AS manager_name,
     ROUND(AVG(r.rating), 2) AS average_rating,
     ROUND(AVG(r.goals_met_pct), 2) AS average_goals_met_pct,
     COUNT(r.review_id) AS reviews_count
@@ -30,7 +30,7 @@ INNER JOIN
 WHERE 
     r.review_date >= (
         -- Subquery to dynamically get the date 1 year prior to the latest review date
-        SELECT DATE_SUB(MAX(review_date), INTERVAL 1 YEAR) 
+        SELECT date(MAX(review_date), '-1 year') 
         FROM performance_reviews
     )
 GROUP BY 

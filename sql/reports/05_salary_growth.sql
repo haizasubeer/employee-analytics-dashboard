@@ -27,7 +27,7 @@ WITH ranked_salaries AS (
 )
 SELECT 
     e.employee_id,
-    CONCAT(e.first_name, ' ', e.last_name) AS employee_name,
+    e.first_name || ' ' || e.last_name AS employee_name,
     e.job_title,
     d.department_name,
     rs.effective_date AS last_promotion_date,
