@@ -22,8 +22,8 @@ def _apply_department_filter(sql_file, dept_column, departments=None):
     if isinstance(departments, str):
         departments = [departments]
         
-    # Generate placeholders (e.g., %s, %s, %s)
-    placeholders = ", ".join(["%s"] * len(departments))
+    # Generate placeholders for SQLite (? instead of %s)
+    placeholders = ", ".join(["?"] * len(departments))
     
     # We build the wrapped SQL. This is safe because we only append a secure WHERE IN clause with placeholders.
     # The actual department values are passed as query parameters.
@@ -34,19 +34,20 @@ def _apply_department_filter(sql_file, dept_column, departments=None):
     WHERE report_base.{dept_column} IN ({placeholders})
     """
     
-    # Execute with parameters using the DB layer
-    # Since run_query takes a file path, we can either write a temp file or adapt run_query.
-    # To keep it simple, we can write a function in db.py to execute raw SQL, but run_query is fine 
-    # if we execute it directly from connection. Let's import get_connection from db.py and run it.
     from db import get_connection
+    import sqlite3
     conn = get_connection()
+    conn.row_factory = sqlite3.Row
     try:
-        cursor = conn.cursor(dictionary=True)
+        cursor = conn.cursor()
         cursor.execute(wrapped_sql, tuple(departments))
         rows = cursor.fetchall()
-        columns = cursor.column_names
-        cursor.close()
-        return pd.DataFrame(rows, columns=columns)
+        if rows:
+            columns = [description[0] for description in cursor.description]
+            return pd.DataFrame([dict(row) for row in rows], columns=columns)
+        else:
+            columns = [description[0] for description in cursor.description]
+            return pd.DataFrame(columns=columns)
     finally:
         conn.close()
 
@@ -125,3 +126,4 @@ def get_all_departments():
         return [row[0] for row in rows]
     finally:
         conn.close()
+
